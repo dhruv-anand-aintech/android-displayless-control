@@ -1,0 +1,8 @@
+.phone-remote.env
+.tailscale-state
+.tailscaled.log
+.tailscaled.sock
+.tailscale-adb-relay.log
+.scrcpy*.log
+*.pid
+.DS_Store

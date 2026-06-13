@@ -50,6 +50,16 @@ Open Tailscale on the phone and confirm it is connected:
 scripts/open-tailscale-on-phone.sh
 ```
 
+For reboot resilience, set Tailscale as Android's Always-on VPN:
+
+```sh
+adb shell 'su -c "settings put secure always_on_vpn_app com.tailscale.ipn; settings put secure always_on_vpn_lockdown 0"'
+```
+
+The Magisk service also reapplies this setting on boot. Keep lockdown off unless
+you have tested your recovery path; lockdown can block ordinary network access
+when the VPN is unavailable.
+
 Create a local env file with your phone's Tailscale IP or MagicDNS name:
 
 ```sh
@@ -73,6 +83,16 @@ To turn the physical display off while keeping remote control:
 PHONE_LOCAL_ADB_PORT=5556 scripts/control-phone-internet.sh --turn-screen-off
 ```
 
+For unattended Mac-side reconnects, run the relay keepalive in a terminal or a
+user LaunchAgent:
+
+```sh
+PHONE_LOCAL_ADB_PORT=5556 scripts/keep-phone-relay.sh
+```
+
+That keeps `127.0.0.1:5556` pointed at the phone's Tailscale ADB port and drops
+stale `adb offline` transports until the phone returns.
+
 ## Control Over USB
 
 ```sh
@@ -93,6 +113,12 @@ Expected firewall shape:
 ```text
 -A INPUT -i tun0 -p tcp -m tcp --dport 5555 -j ACCEPT
 -A INPUT -p tcp -m tcp --dport 5555 -j DROP
+```
+
+Check that the boot service is still running its loop:
+
+```sh
+adb -s 127.0.0.1:5556 shell 'su -c "tail -n 20 /data/adb/displayless-adb.log"'
 ```
 
 ## Battery-Friendly Mode
@@ -121,3 +147,7 @@ Then retry:
 ```sh
 PHONE_LOCAL_ADB_PORT=5556 scripts/control-phone-internet.sh
 ```
+
+If a reboot leaves the phone unreachable until first unlock, verify Tailscale is
+configured as Android's Always-on VPN and that OEM battery optimization is not
+blocking the Tailscale app.

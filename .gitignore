@@ -3,6 +3,9 @@
 .tailscaled.log
 .tailscaled.sock
 .tailscale-adb-relay.log
+.phone-relay.log
+.phone-relay.launchd.out.log
+.phone-relay.launchd.err.log
 .scrcpy*.log
 *.pid
 .DS_Store
